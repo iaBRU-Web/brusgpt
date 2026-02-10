@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bru-AI Ultra - Elite AI Dashboard</title>
+    
+    <!--
+    ================================================================================
+    BRU-AI ULTRA - SETUP INSTRUCTIONS
+    ================================================================================
+    
+    FOR LOCAL DEVELOPMENT:
+    1. Open index.html directly in browser - works without build!
+    2. For environment variables support:
+       - Create .env file (see .env.example)
+       - Run: npm install
+       - Run: npm run dev
+    
+    FOR VERCEL DEPLOYMENT:
+    1. Push to GitHub
+    2. Import to Vercel
+    3. Add environment variables in Vercel dashboard (Settings → Environment Variables)
+    4. Use VITE_ prefix for all keys (e.g., VITE_GROQ_KEY_1)
+    5. Deploy!
+    
+    AVOID BOM ERRORS:
+    - Save all files as UTF-8 without BOM
+    - In VS Code: bottom right → select encoding → "UTF-8"
+    
+    ================================================================================
+    -->
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Highlight.js for Syntax Highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        
+        /* Glassmorphic Sidebar */
+        .glass-sidebar {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+            border-right: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        
+        .dark .glass-sidebar {
+            background: rgba(0, 0, 0, 0.3);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Scrollbar */
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.5);
+            border-radius: 3px;
+        }
+        
+        /* Message Bubbles */
+        .message-user {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 18px 18px 4px 18px;
+            max-width: 80%;
+            margin-left: auto;
+        }
+        
+        .message-assistant {
+            background: rgba(243, 244, 246, 1);
+            color: #1f2937;
+            border-radius: 18px 18px 18px 4px;
+            max-width: 80%;
+        }
+        
+        .dark .message-assistant {
+            background: rgba(55, 65, 81, 1);
+            color: #f9fafb;
+        }
+        
+        /* Code Blocks */
+        .code-block-container {
+            position: relative;
+            margin: 12px 0;
+        }
+        
+        .copy-button {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .copy-button:hover { background: rgba(0, 0, 0, 0.8); }
+        
+        /* Typewriter Cursor */
+        .typewriter-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1em;
+            background: currentColor;
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+        
+        /* Credits Footer */
+        .credits-footer {
+            font-family: 'Georgia', serif;
+            font-style: italic;
+            font-size: 11px;
+            text-align: center;
+            padding: 12px;
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.1) 0%, rgba(217, 119, 6, 0.1) 100%);
+            text-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+            color: #d97706;
+        }
+        
+        .dark .credits-footer {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+            text-shadow: 0 0 10px rgba(168, 85, 247, 0.5);
+            color: #a855f7;
+        }
+        
+        /* Spinner */
+        .spinner {
+            border: 3px solid rgba(0, 0, 0, 0.1);
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Context Menu */
+        .context-menu {
+            position: fixed;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            padding: 4px;
+            z-index: 1000;
+        }
+        
+        .dark .context-menu {
+            background: #1f2937;
+            border-color: #374151;
+        }
+        
+        .context-menu button {
+            display: block;
+            width: 100%;
+            padding: 8px 16px;
+            text-align: left;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        
+        .context-menu button:hover { background: rgba(102, 126, 234, 0.1); }
+        
+        .chat-item:hover { background: rgba(102, 126, 234, 0.1); }
+        .modal-backdrop {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+    
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <div id="sidebar" class="glass-sidebar w-80 flex flex-col h-full">
+            <div class="p-4">
+                <button id="newChatBtn" class="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white py-3 px-4 rounded-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
+                    + New Chat
+                </button>
+            </div>
+            
+            <div class="px-4 pb-4">
+                <input type="text" id="searchChats" placeholder="Search chats..." 
+                    class="w-full px-4 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            
+            <div id="chatHistory" class="flex-1 overflow-y-auto custom-scrollbar px-4 space-y-2"></div>
+            
+            <div class="p-4 border-t border-gray-300 dark:border-gray-700">
+                <button id="settingsBtn" class="w-full flex items-center justify-center space-x-2 py-2 px-4 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    <span>Settings</span>
+                </button>
+            </div>
+            
+            <div class="credits-footer">SPECIAL THANKS TO INEZA AIME BRUNO</div>
+        </div>
+        
+        <!-- Main Chat Area -->
+        <div class="flex-1 flex flex-col h-full">
+            <div id="messagesContainer" class="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-4"></div>
+            
+            <div class="border-t border-gray-300 dark:border-gray-700 p-4 bg-white dark:bg-gray-800">
+                <div id="dropZoneIndicator" class="hidden mb-3 p-4 border-2 border-dashed border-blue-500 rounded-lg text-center text-blue-500">
+                    Drop files here (.txt, .js, .py, .json)
+                </div>
+                
+                <div class="flex items-end space-x-3">
+                    <div class="flex-1 auto-grow-wrap">
+                        <textarea id="messageInput" 
+                            placeholder="Type your message... (Enter to send, Shift+Enter for new line)"
+                            class="w-full px-4 py-3 rounded-lg bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none min-h-[56px] max-h-[200px]"
+                            rows="1"></textarea>
+                    </div>
+                    <button id="sendBtn" class="bg-gradient-to-r from-blue-500 to-purple-600 text-white p-4 rounded-lg hover:shadow-lg transition-all duration-300 transform hover:scale-105 flex-shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-backdrop">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl w-full max-w-md mx-4 p-6">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold">Settings</h2>
+                <button id="closeSettingsBtn" class="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="mb-6 flex items-center justify-between">
+                <span class="font-medium">Dark Mode</span>
+                <button id="themeToggle" class="relative w-14 h-7 rounded-full bg-gray-300 dark:bg-blue-600 transition-colors duration-300">
+                    <div class="absolute top-1 left-1 w-5 h-5 bg-white rounded-full shadow-md transform transition-transform duration-300 dark:translate-x-7"></div>
+                </button>
+            </div>
+            
+            <div class="mb-6">
+                <button id="resetSystemBtn" class="w-full bg-red-500 hover:bg-red-600 text-white py-3 px-4 rounded-lg font-semibold transition-colors">
+                    Reset System (Clear All Data)
+                </button>
+            </div>
+            
+            <div class="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                <p><strong>API Status:</strong> Using environment variables</p>
+                <p class="text-xs">Configure VITE_* keys in .env or Vercel dashboard</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Context Menu -->
+    <div id="contextMenu" class="context-menu hidden">
+        <button id="contextCopy">Copy</button>
+        <button id="contextPutInChat">Put in Chat</button>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>
+<!-- Crafted with love – SPECIAL THANKS TO INEZA AIME BRUNO -->

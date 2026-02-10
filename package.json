@@ -1,0 +1,15 @@
+{
+  "name": "bru-ai-ultra",
+  "version": "1.0.0",
+  "description": "Elite AI Dashboard with intelligent API rotation and fallback",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "vite": "^5.0.0"
+  }
+}
